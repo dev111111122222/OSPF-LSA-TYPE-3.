@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSPF Type 3 LSA (Summary LSA) — Complete Guide &amp; Interactive Lab</title>
+  <style>
+    /* =====================================================================
+       BASE STYLES — Pure White Background, Black Text, Print-Friendly
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      color: #111111;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Container */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px 64px 20px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      color: #000000;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      margin-top: 0;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid #111111;
+      margin-top: 3rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      margin-top: 1.75rem;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 1.1rem;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 1.25rem;
+      padding-left: 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    code {
+      background-color: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+      font-size: 0.9em;
+      color: #000000;
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid #d4d4d8;
+      padding: 2.5rem 20px 1.75rem 20px;
+      max-width: 900px;
+      margin: 0 auto 1.5rem auto;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: #3f3f46;
+      margin-top: 0.5rem;
+      margin-bottom: 0;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      margin-top: 1rem;
+      font-size: 0.875rem;
+      color: #3f3f46;
+    }
+
+    /* Navigation / Table of Contents */
+    .toc-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: #ffffff;
+      border-bottom: 1px solid #d4d4d8;
+      padding: 0.6rem 20px;
+      margin-bottom: 1.5rem;
+    }
+
+    .toc-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    .toc-label {
+      font-weight: 700;
+      color: #000000;
+      margin-right: 0.25rem;
+    }
+
+    .toc-nav a {
+      color: #111111;
+      text-decoration: none;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+
+    .toc-nav a:hover,
+    .toc-nav a:focus {
+      background-color: #f4f4f5;
+      border-color: #d4d4d8;
+      text-decoration: underline;
+    }
+
+    /* Callout Boxes */
+    .callout {
+      border: 1px solid #111111;
+      border-left: 5px solid #111111;
+      border-radius: 4px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      background-color: #fafafa;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      display: block;
+      color: #000000;
+    }
+
+    /* Tables */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      background-color: #ffffff;
+    }
+
+    th, td {
+      border: 1px solid #27272a;
+      padding: 0.65rem 0.8rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f4f4f5;
+      color: #000000;
+      font-weight: 700;
+    }
+
+    /* Diagrams */
+    .diagram-card {
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      padding: 1rem;
+      margin: 1.75rem 0;
+      background-color: #ffffff;
+    }
+
+    .diagram-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .diagram-caption {
+      font-size: 0.875rem;
+      color: #27272a;
+      margin-top: 0.75rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #e4e4e7;
+    }
+
+    /* Code Blocks */
+    .code-block-wrapper {
+      position: relative;
+      margin: 1.25rem 0 1.75rem 0;
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      background-color: #fafafa;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background-color: #f4f4f5;
+      border-bottom: 1px solid #d4d4d8;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .copy-btn {
+      background-color: #ffffff;
+      color: #111111;
+      border: 1px solid #111111;
+      border-radius: 4px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background-color: #111111;
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #000000;
+      background-color: #fafafa;
+    }
+
+    /* Interactive Panels */
+    .interactive-panel {
+      border: 2px solid #111111;
+      border-radius: 6px;
+      padding: 1.25rem;
+      margin: 1.75rem 0;
+      background-color: #ffffff;
+    }
+
+    .interactive-panel h3 {
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group select {
+      width: 100%;
+      padding: 0.55rem 0.65rem;
+      font-size: 0.95rem;
+      border: 1px solid #111111;
+      border-radius: 4px;
+      background-color: #ffffff;
+      color: #000000;
+      font-family: inherit;
+    }
+
+    .calc-output {
+      border: 1px solid #d4d4d8;
+      border-radius: 4px;
+      padding: 1rem;
+      background-color: #fafafa;
+    }
+
+    .calc-badge {
+      display: inline-block;
+      border: 1px solid #111111;
+      border-radius: 4px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-right: 0.5rem;
+      background-color: #ffffff;
+    }
+
+    .calc-route-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      background-color: #ffffff;
+      border: 1px solid #27272a;
+      border-radius: 4px;
+      padding: 0.65rem 0.8rem;
+      margin-top: 0.75rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .sim-btn {
+      background-color: #ffffff;
+      color: #111111;
+      border: 1px solid #111111;
+      border-radius: 4px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .sim-btn:hover {
+      background-color: #f4f4f5;
+    }
+
+    .sim-btn.active {
+      background-color: #111111;
+      color: #ffffff;
+    }
+
+    .sim-desc {
+      border-top: 1px solid #d4d4d8;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      font-size: 0.93rem;
+    }
+
+    /* Formula Box */
+    .formula-box {
+      border: 1px solid #111111;
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      background-color: #fafafa;
+    }
+
+    /* Quiz Styles */
+    .quiz-card {
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      background-color: #ffffff;
+    }
+
+    .quiz-question {
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: #000000;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid #d4d4d8;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #ffffff;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: #111111;
+      width: 100%;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      background-color: #f4f4f5;
+      border-color: #111111;
+    }
+
+    .quiz-option.correct {
+      border: 2px solid #000000;
+      background-color: #f4f4f5;
+      font-weight: 700;
+    }
+
+    .quiz-option.incorrect {
+      border: 1px dashed #111111;
+      background-color: #fafafa;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.85rem;
+      border-left: 4px solid #111111;
+      background-color: #fafafa;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .quiz-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 1.1rem;
+      border: 2px solid #111111;
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+      background-color: #fafafa;
+      font-weight: 700;
+    }
+
+    /* Router Roles Grid */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .role-card {
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      padding: 1rem;
+      background-color: #ffffff;
+    }
+
+    .role-card h4 {
+      margin-top: 0;
+      margin-bottom: 0.4rem;
+      font-size: 1rem;
+    }
+
+    .role-card p {
+      font-size: 0.92rem;
+      margin-bottom: 0;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid #d4d4d8;
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      font-size: 0.85rem;
+      color: #3f3f46;
+      text-align: center;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 640px) {
+      h1 { font-size: 1.6rem; }
+      h2 { font-size: 1.3rem; }
+      .site-header { padding: 1.75rem 16px 1.25rem 16px; }
+      .container { padding: 0 16px 48px 16px; }
+      .toc-nav { position: static; }
+    }
+
+    /* =====================================================================
+       PRINT-FRIENDLY STYLES
+       ===================================================================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10.5pt;
+      }
+
+      .toc-nav,
+      .copy-btn,
+      .btn-group,
+      .sim-btn,
+      #reset-quiz-btn,
+      .print-hide {
+        display: none !important;
+      }
+
+      .site-header, .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .diagram-card,
+      .code-block-wrapper,
+      .table-wrapper,
+      .callout,
+      .quiz-card,
+      .interactive-panel,
+      .role-card {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      a {
+        text-decoration: none;
+        color: #000000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <h1>OSPF Type 3 LSA (Summary LSA)</h1>
+    <p class="subtitle">Complete Multi-Area Guide: ABR Discovery, Flag Bits, Metric Calculation, Flooding Simulator &amp; Cisco IOS Lab</p>
+    <div class="meta-strip">
+      <span><strong>Protocol:</strong> OSPFv2 (RFC 2328)</span>
+      <span><strong>Focus:</strong> Type 3 Network Summary LSA</span>
+      <span><strong>Routing Code:</strong> <code>O IA</code> (Inter-Area)</span>
+      <span><strong>Lab Reference:</strong> Cisco IOS</span>
+    </div>
+  </header>
+
+  <!-- Navigation / Table of Contents -->
+  <nav class="toc-nav" aria-label="Table of Contents">
+    <div class="toc-inner">
+      <span class="toc-label">Contents:</span>
+      <a href="#intro">1. Topology &amp; Roles</a>
+      <a href="#abr-discovery">2. ABR Discovery (Flag Bits)</a>
+      <a href="#area-zero">3. Why Area 0 Matters</a>
+      <a href="#generation">4. LSA 3 Generation</a>
+      <a href="#calculator">5. Cost Calculator &amp; Simulator</a>
+      <a href="#ios-lab">6. Cisco IOS Lab</a>
+      <a href="#quiz">7. Knowledge Check</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ===================================================================
+         SECTION 1: INTRODUCTION & CORE REQUIREMENTS
+         =================================================================== -->
+    <section id="intro">
+      <h2>1. Introduction &amp; Core Requirements</h2>
+      <p>
+        In Open Shortest Path First (OSPFv2), <strong>Type 1 LSAs (Router LSAs)</strong> describe a router's directly connected links and prefixes, and they are <strong>strictly flooded within a single area</strong>. They never cross an area boundary. Because of this rule, if you have two areas—such as <strong>Area 0 (Backbone)</strong> and <strong>Area 1 (Regular Area)</strong>—routers in Area 1 never receive the Type 1 LSAs from Area 0, and routers in Area 0 never receive the Type 1 LSAs from Area 1. Without another mechanism, the two areas cannot communicate.
+      </p>
+      <p>
+        <strong>Type 3 LSAs (Summary LSAs / Network Summary LSAs)</strong> solve this problem. An <strong>Area Border Router (ABR)</strong> sits between areas, learns all intra-area routes from each connected area's Type 1 LSAs, installs them in its routing table, and then advertises those network prefixes into the other area as <strong>Type 3 Summary LSAs</strong>.
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">Key Rule to Remember</span>
+        Type 1 LSAs carry <em>links</em> inside a single area and never leave that area. Type 3 LSAs carry <em>network prefixes</em> (one separate LSA 3 per prefix) across area boundaries, generated by an ABR.
+      </div>
+
+      <h3>Router Roles in the Reference Topology</h3>
+      <div class="role-grid">
+        <div class="role-card">
+          <h4>Backbone Routers (R1, R2)</h4>
+          <p>All active OSPF interfaces belong to <strong>Area 0</strong>. They maintain only the Area 0 LSDB and learn Area 1 prefixes through Type 3 LSAs received from R3.</p>
+        </div>
+        <div class="role-card">
+          <h4>Area Border Router — ABR (R3)</h4>
+          <p>Has at least one interface in <strong>Area 0</strong> (<code>Serial 1/0</code>) and at least one interface in a regular area, <strong>Area 1</strong> (<code>Serial 1/1</code>). Maintains separate LSDBs for both areas and generates Type 3 LSAs.</p>
+        </div>
+        <div class="role-card">
+          <h4>Internal Routers (R4, R5)</h4>
+          <p>All active OSPF interfaces belong to <strong>Area 1</strong>. They maintain only the Area 1 LSDB and learn Area 0 prefixes through Type 3 LSAs received from R3.</p>
+        </div>
+      </div>
+
+      <!-- Inline SVG 1: 5-Router Multi-Area Topology -->
+      <div class="diagram-card">
+        <svg viewBox="0 0 860 320" role="img" aria-label="5-Router Multi-Area OSPF Topology showing R1, R2 in Area 0, R3 as ABR, and R4, R5 in Area 1">
+          <!-- Area 0 Box -->
+          <rect x="20" y="20" width="380" height="280" rx="10" fill="#fafafa" stroke="#111111" stroke-width="2" stroke-dasharray="7,5"/>
+          <text x="36" y="46" font-size="14" font-weight="700" fill="#000000">Area 0 (Backbone Area)</text>
+
+          <!-- Area 1 Box -->
+          <rect x="460" y="20" width="380" height="280" rx="10" fill="#fafafa" stroke="#111111" stroke-width="2" stroke-dasharray="7,5"/>
+          <text x="645" y="46" font-size="14" font-weight="700" fill="#000000">Area 1 (Regular Area)</text>
+
+          <!-- Serial Links (Cost 64) -->
+          <!-- R1 -- R2 -->
+          <line x1="125" y1="150" x2="265" y2="150" stroke="#111111" stroke-width="3"/>
+          <text x="195" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">12.1.1.0/24</text>
+          <text x="195" y="168" text-anchor="middle" font-size="11" fill="#3f3f46">Serial (Cost 64)</text>
+
+          <!-- R2 -- R3 -->
+          <line x1="295" y1="150" x2="415" y2="150" stroke="#111111" stroke-width="3"/>
+          <text x="355" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">23.1.1.0/24</text>
+          <text x="355" y="168" text-anchor="middle" font-size="11" fill="#3f3f46">Serial (Cost 64)</text>
+
+          <!-- R3 -- R4 -->
+          <line x1="445" y1="150" x2="565" y2="150" stroke="#111111" stroke-width="3"/>
+          <text x="505" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">34.1.1.0/24</text>
+          <text x="505" y="168" text-anchor="middle" font-size="11" fill="#3f3f46">Serial (Cost 64)</text>
+
+          <!-- R4 -- R5 -->
+          <line x1="595" y1="150" x2="735" y2="150" stroke="#111111" stroke-width="3"/>
+          <text x="665" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">45.1.1.0/24</text>
+          <text x="665" y="168" text-anchor="middle" font-size="11" fill="#3f3f46">Serial (Cost 64)</text>
+
+          <!-- Ethernet LAN stubs (Cost 10) -->
+          <!-- R1 LAN -->
+          <line x1="100" y1="175" x2="100" y2="235" stroke="#111111" stroke-width="2.5"/>
+          <rect x="65" y="235" width="70" height="24" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+          <text x="100" y="251" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">LAN (SW1)</text>
+          <text x="100" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">10.1.1.0/24</text>
+          <text x="100" y="290" text-anchor="middle" font-size="10" fill="#3f3f46">Ethernet (Cost 10)</text>
+
+          <!-- R2 LAN -->
+          <line x1="280" y1="175" x2="280" y2="235" stroke="#111111" stroke-width="2.5"/>
+          <rect x="245" y="235" width="70" height="24" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+          <text x="280" y="251" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">LAN (SW2)</text>
+          <text x="280" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">20.1.1.0/24</text>
+          <text x="280" y="290" text-anchor="middle" font-size="10" fill="#3f3f46">Ethernet (Cost 10)</text>
+
+          <!-- R4 LAN -->
+          <line x1="580" y1="175" x2="580" y2="235" stroke="#111111" stroke-width="2.5"/>
+          <rect x="545" y="235" width="70" height="24" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+          <text x="580" y="251" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">LAN (SW4)</text>
+          <text x="580" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">40.1.1.0/24</text>
+          <text x="580" y="290" text-anchor="middle" font-size="10" fill="#3f3f46">Ethernet (Cost 10)</text>
+
+          <!-- R5 LAN -->
+          <line x1="760" y1="175" x2="760" y2="235" stroke="#111111" stroke-width="2.5"/>
+          <rect x="725" y="235" width="70" height="24" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+          <text x="760" y="251" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">LAN (SW5)</text>
+          <text x="760" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">50.1.1.0/24</text>
+          <text x="760" y="290" text-anchor="middle" font-size="10" fill="#3f3f46">Ethernet (Cost 10)</text>
+
+          <!-- Routers -->
+          <!-- R1 -->
+          <circle cx="100" cy="150" r="25" fill="#ffffff" stroke="#111111" stroke-width="2.5"/>
+          <text x="100" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">R1</text>
+          <text x="100" y="114" text-anchor="middle" font-size="11" fill="#27272a">Backbone</text>
+          <text x="100" y="100" text-anchor="middle" font-size="10" fill="#3f3f46">RID: 1.1.1.1</text>
+
+          <!-- R2 -->
+          <circle cx="280" cy="150" r="25" fill="#ffffff" stroke="#111111" stroke-width="2.5"/>
+          <text x="280" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">R2</text>
+          <text x="280" y="114" text-anchor="middle" font-size="11" fill="#27272a">Backbone</text>
+          <text x="280" y="100" text-anchor="middle" font-size="10" fill="#3f3f46">RID: 2.2.2.2</text>
+
+          <!-- R3 (ABR) -->
+          <circle cx="430" cy="150" r="28" fill="#111111" stroke="#111111" stroke-width="2.5"/>
+          <text x="430" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">R3</text>
+          <text x="430" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#000000">ABR</text>
+          <text x="430" y="94" text-anchor="middle" font-size="10" fill="#3f3f46">RID: 3.3.3.3</text>
+          <text x="430" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">S1/0: Area 0 | S1/1: Area 1</text>
+
+          <!-- R4 -->
+          <circle cx="580" cy="150" r="25" fill="#ffffff" stroke="#111111" stroke-width="2.5"/>
+          <text x="580" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">R4</text>
+          <text x="580" y="114" text-anchor="middle" font-size="11" fill="#27272a">Internal</text>
+          <text x="580" y="100" text-anchor="middle" font-size="10" fill="#3f3f46">RID: 4.4.4.4</text>
+
+          <!-- R5 -->
+          <circle cx="760" cy="150" r="25" fill="#ffffff" stroke="#111111" stroke-width="2.5"/>
+          <text x="760" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">R5</text>
+          <text x="760" y="114" text-anchor="middle" font-size="11" fill="#27272a">Internal</text>
+          <text x="760" y="100" text-anchor="middle" font-size="10" fill="#3f3f46">RID: 5.5.5.5</text>
+        </svg>
+        <div class="diagram-caption">
+          <strong>Figure 1:</strong> Reference 5-router multi-area OSPF topology. All serial point-to-point links have an assumed cost of <code>64</code>; all Ethernet LAN segments have an assumed cost of <code>10</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: ABR DISCOVERY (LSA TYPE 1 FLAG BITS)
+         =================================================================== -->
+    <section id="abr-discovery">
+      <h2>2. How Routers Discover the ABR (LSA Type 1 Flag Bits)</h2>
+      <p>
+        R3 knows <em>itself</em> that it is an ABR because it has at least one interface in Area 0 (the backbone) and at least one interface in a regular area (Area 1). However, how do R1, R2, R4, and R5 discover that R3 (Router ID <code>3.3.3.3</code>) is an ABR?
+      </p>
+      <p>
+        When R3 generates its <strong>Type 1 Router LSA</strong> and floods it into both Area 0 and Area 1, it turns on the <strong>B-bit (Border Router bit)</strong> inside the LSA Type 1 header flags. All non-ABR routers (R1, R2, R4, R5) send their Type 1 LSAs with the B-bit set to <code>0</code>.
+      </p>
+      <p>
+        Because every router in an area already builds the full intra-area topology from Type 1 LSAs, receiving R3's Type 1 LSA with <code>B=1</code> immediately tells them two things:
+      </p>
+      <ol>
+        <li>Router <code>3.3.3.3</code> is an <strong>ABR</strong>.</li>
+        <li>The exact <strong>intra-area cost</strong> to reach that ABR (calculated via SPF: R2 &rarr; R3 is <code>64</code>, R1 &rarr; R3 is <code>128</code>, R4 &rarr; R3 is <code>64</code>, R5 &rarr; R3 is <code>128</code>).</li>
+      </ol>
+
+      <!-- Inline SVG 2: LSA Type 1 Header Flag Bits -->
+      <div class="diagram-card">
+        <svg viewBox="0 0 860 250" role="img" aria-label="OSPF LSA Type 1 Flag Bits showing V, E, and B bits and R3 flooding B=1 to both areas">
+          <!-- Header Bit Box -->
+          <text x="430" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#000000">OSPF LSA Type 1 (Router LSA) — 8-Bit Flags Field</text>
+          <g transform="translate(230, 38)">
+            <rect x="0" y="0" width="50" height="36" fill="#f4f4f5" stroke="#111111" stroke-width="1.5"/>
+            <text x="25" y="22" text-anchor="middle" font-size="11" fill="#3f3f46">0</text>
+            <rect x="50" y="0" width="50" height="36" fill="#f4f4f5" stroke="#111111" stroke-width="1.5"/>
+            <text x="75" y="22" text-anchor="middle" font-size="11" fill="#3f3f46">0</text>
+            <rect x="100" y="0" width="50" height="36" fill="#f4f4f5" stroke="#111111" stroke-width="1.5"/>
+            <text x="125" y="22" text-anchor="middle" font-size="11" fill="#3f3f46">0</text>
+            <rect x="150" y="0" width="50" height="36" fill="#f4f4f5" stroke="#111111" stroke-width="1.5"/>
+            <text x="175" y="22" text-anchor="middle" font-size="11" fill="#3f3f46">0</text>
+            <rect x="200" y="0" width="50" height="36" fill="#f4f4f5" stroke="#111111" stroke-width="1.5"/>
+            <text x="225" y="22" text-anchor="middle" font-size="11" fill="#3f3f46">0</text>
+            <!-- V bit -->
+            <rect x="250" y="0" width="50" height="36" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+            <text x="275" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">V</text>
+            <text x="275" y="30" text-anchor="middle" font-size="10" fill="#3f3f46">0</text>
+            <!-- E bit -->
+            <rect x="300" y="0" width="50" height="36" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+            <text x="325" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">E</text>
+            <text x="325" y="30" text-anchor="middle" font-size="10" fill="#3f3f46">0</text>
+            <!-- B bit -->
+            <rect x="350" y="0" width="50" height="36" fill="#111111" stroke="#111111" stroke-width="2"/>
+            <text x="375" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">B</text>
+            <text x="375" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">1 (ABR)</text>
+          </g>
+
+          <!-- Flooding arrows -->
+          <!-- Area 0 label -->
+          <rect x="30" y="110" width="320" height="115" rx="8" fill="#fafafa" stroke="#27272a" stroke-dasharray="5,4"/>
+          <text x="45" y="130" font-size="11" font-weight="700" fill="#000000">Area 0</text>
+
+          <!-- Area 1 label -->
+          <rect x="510" y="110" width="320" height="115" rx="8" fill="#fafafa" stroke="#27272a" stroke-dasharray="5,4"/>
+          <text x="775" y="130" font-size="11" font-weight="700" fill="#000000">Area 1</text>
+
+          <!-- Routers -->
+          <circle cx="95" cy="175" r="20" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+          <text x="95" y="180" text-anchor="middle" font-size="12" font-weight="700">R1</text>
+          <text x="95" y="210" text-anchor="middle" font-size="10" fill="#3f3f46">Sends B=0</text>
+
+          <circle cx="265" cy="175" r="20" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+          <text x="265" y="180" text-anchor="middle" font-size="12" font-weight="700">R2</text>
+          <text x="265" y="210" text-anchor="middle" font-size="10" fill="#3f3f46">Sends B=0</text>
+
+          <circle cx="430" cy="175" r="24" fill="#111111" stroke="#111111" stroke-width="2"/>
+          <text x="430" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">R3</text>
+          <text x="430" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">ABR (Sends B=1)</text>
+
+          <circle cx="595" cy="175" r="20" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+          <text x="595" y="180" text-anchor="middle" font-size="12" font-weight="700">R4</text>
+          <text x="595" y="210" text-anchor="middle" font-size="10" fill="#3f3f46">Sends B=0</text>
+
+          <circle cx="765" cy="175" r="20" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+          <text x="765" y="180" text-anchor="middle" font-size="12" font-weight="700">R5</text>
+          <text x="765" y="210" text-anchor="middle" font-size="10" fill="#3f3f46">Sends B=0</text>
+
+          <!-- Arrows from R3 outward -->
+          <defs>
+            <marker id="arrowBlack" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#111111"/>
+            </marker>
+          </defs>
+          <line x1="404" y1="168" x2="290" y2="168" stroke="#111111" stroke-width="2" marker-end="url(#arrowBlack)"/>
+          <line x1="242" y1="168" x2="120" y2="168" stroke="#111111" stroke-width="2" marker-end="url(#arrowBlack)"/>
+          <text x="345" y="158" text-anchor="middle" font-size="10" font-weight="700">LSA 1 (B=1)</text>
+
+          <line x1="456" y1="168" x2="570" y2="168" stroke="#111111" stroke-width="2" marker-end="url(#arrowBlack)"/>
+          <line x1="618" y1="168" x2="740" y2="168" stroke="#111111" stroke-width="2" marker-end="url(#arrowBlack)"/>
+          <text x="515" y="158" text-anchor="middle" font-size="10" font-weight="700">LSA 1 (B=1)</text>
+        </svg>
+        <div class="diagram-caption">
+          <strong>Figure 2:</strong> In the LSA Type 1 header flags, only R3 sets <code>B=1</code> and floods it into both Area 0 and Area 1. All other routers leave <code>B=0</code>.
+        </div>
+      </div>
+
+      <h3>LSA Type 1 Flag Bits Comparison</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Flag Bit</th>
+              <th>Name</th>
+              <th>Meaning When Set to 1</th>
+              <th>Value on R3 (ABR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>B-bit</code></td>
+              <td>Border Router Bit</td>
+              <td>Indicates the advertising router is an <strong>Area Border Router (ABR)</strong>.</td>
+              <td><strong>1 (On)</strong></td>
+            </tr>
+            <tr>
+              <td><code>E-bit</code></td>
+              <td>External Bit</td>
+              <td>Indicates the advertising router is an <strong>ASBR</strong> (Autonomous System Boundary Router) performing redistribution.</td>
+              <td>0 (Off)</td>
+            </tr>
+            <tr>
+              <td><code>V-bit</code></td>
+              <td>Virtual Link Bit</td>
+              <td>Indicates the router is an endpoint of one or more active <strong>Virtual Links</strong>.</td>
+              <td>0 (Off)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Verifying ABR Discovery on Cisco IOS</h3>
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span>R3# show ip protocols (confirming ABR role)</span>
+          <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>R3# show ip protocols
+Routing Protocol is "ospf 100"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 3.3.3.3
+  <strong>It is an area border router</strong>
+  Number of areas in this router is 2. 2 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+  Routing on Interfaces Configured Explicitly (Area 0):
+    Serial1/0
+  Routing on Interfaces Configured Explicitly (Area 1):
+    Serial1/1</pre>
+      </div>
+
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span>show ip ospf border-routers (costs to reach ABR 3.3.3.3)</span>
+          <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>R1# show ip ospf border-routers
+OSPF Process 100 internal Routing Table
+Codes: i - Intra-area route, I - Inter-area route
+
+i 3.3.3.3 [128] via 12.1.1.2, Serial1/0, <strong>ABR</strong>, Area 0, SPF 4
+
+R2# show ip ospf border-routers
+i 3.3.3.3 [64] via 23.1.1.3, Serial1/1, <strong>ABR</strong>, Area 0, SPF 4
+
+R4# show ip ospf border-routers
+i 3.3.3.3 [64] via 34.1.1.3, Serial1/0, <strong>ABR</strong>, Area 1, SPF 4
+
+R5# show ip ospf border-routers
+i 3.3.3.3 [128] via 45.1.1.4, Serial1/0, <strong>ABR</strong>, Area 1, SPF 4</pre>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 3: WHY AREA 0 MATTERS
+         =================================================================== -->
+    <section id="area-zero">
+      <h2>3. Why Area 0 Matters (Multi-Area Architecture)</h2>
+      <p>
+        In OSPFv2, <strong>every non-backbone area must connect directly to Area 0 (the backbone)</strong>. Why? Because a router only becomes an <strong>ABR</strong>—and therefore only generates <strong>Type 3 Summary LSAs</strong>—when it has at least one active interface in Area 0 and at least one active interface in another area.
+      </p>
+      <p>
+        If R3 connected <strong>Area 1</strong> and <strong>Area 2</strong> with <em>no</em> interface in Area 0, R3 would <strong>not</strong> become an ABR, would <strong>not</strong> set the B-bit, and would <strong>not</strong> generate Type 3 LSAs. Prefixes from Area 1 and Area 2 would never be exchanged, and inter-area communication would completely fail.
+      </p>
+      <p>
+        For scaling multiple areas, you can use a single centralized ABR with interfaces in Area 0, Area 1, Area 2, and so on (hub-and-spoke multi-area design). Because that router has an interface in Area 0, it acts as an ABR for all attached areas and translates every area's intra-area routes into Type 3 LSAs for the other areas.
+      </p>
+
+      <!-- Inline SVG 3: Valid vs Invalid Multi-Area Design -->
+      <div class="diagram-card">
+        <svg viewBox="0 0 860 220" role="img" aria-label="Comparison of Valid Multi-Area Design with Area 0 versus Invalid Design without Area 0">
+          <!-- Valid Panel -->
+          <rect x="15" y="15" width="405" height="190" rx="8" fill="#fafafa" stroke="#111111" stroke-width="2"/>
+          <text x="217" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#000000">VALID: Single ABR Connected to Area 0</text>
+
+          <!-- Area 0 top -->
+          <rect x="160" y="55" width="115" height="34" rx="5" fill="#111111"/>
+          <text x="217" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Area 0 (Backbone)</text>
+
+          <!-- Area 1 left -->
+          <rect x="35" y="135" width="100" height="36" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+          <text x="85" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Area 1</text>
+
+          <!-- Area 2 right -->
+          <rect x="300" y="135" width="100" height="36" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+          <text x="350" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Area 2</text>
+
+          <!-- Lines to ABR -->
+          <line x1="217" y1="89" x2="217" y2="128" stroke="#111111" stroke-width="2.5"/>
+          <line x1="135" y1="153" x2="192" y2="153" stroke="#111111" stroke-width="2.5"/>
+          <line x1="242" y1="153" x2="300" y2="153" stroke="#111111" stroke-width="2.5"/>
+
+          <!-- ABR circle -->
+          <circle cx="217" cy="153" r="24" fill="#111111"/>
+          <text x="217" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">ABR</text>
+          <text x="217" y="194" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">B-bit = 1 | Generates Type 3 LSAs</text>
+
+          <!-- Invalid Panel -->
+          <rect x="440" y="15" width="405" height="190" rx="8" fill="#fafafa" stroke="#111111" stroke-width="2" stroke-dasharray="6,4"/>
+          <text x="642" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#000000">INVALID: No Area 0 Connection</text>
+
+          <!-- Area 1 left -->
+          <rect x="470" y="105" width="105" height="38" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+          <text x="522" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Area 1</text>
+
+          <!-- Area 2 right -->
+          <rect x="710" y="105" width="105" height="38" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+          <text x="762" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Area 2</text>
+
+          <!-- Lines to Router -->
+          <line x1="575" y1="124" x2="616" y2="124" stroke="#111111" stroke-width="2.5"/>
+          <line x1="668" y1="124" x2="710" y2="124" stroke="#111111" stroke-width="2.5"/>
+
+          <!-- Router circle -->
+          <circle cx="642" cy="124" r="24" fill="#ffffff" stroke="#111111" stroke-width="2.5"/>
+          <text x="642" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">R3</text>
+          <text x="642" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">NOT an ABR (B-bit = 0)</text>
+          <text x="642" y="185" text-anchor="middle" font-size="10" fill="#3f3f46">No Type 3 LSAs generated — areas isolated</text>
+        </svg>
+        <div class="diagram-caption">
+          <strong>Figure 3:</strong> Every non-backbone area must connect to Area 0. Without an Area 0 interface, R3 cannot become an ABR and inter-area routing stops.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 4: HOW TYPE 3 LSAs ARE GENERATED & FLOODED
+         =================================================================== -->
+    <section id="generation">
+      <h2>4. How Type 3 LSAs Are Generated &amp; Flooded</h2>
+      <p>Here is the exact step-by-step lifecycle of how R3 creates and floods Type 3 Summary LSAs in our topology:</p>
+      <ol>
+        <li><strong>Separate Area LSDBs:</strong> R3 receives Type 1 LSAs from both Area 0 and Area 1, maintaining a separate Link-State Database (LSDB) for each area.</li>
+        <li><strong>SPF Calculation on R3:</strong> R3 runs the SPF algorithm independently on each area's LSDB and installs all intra-area routes (marked with code <code>O</code>) into its routing table.</li>
+        <li><strong>Prefix-to-LSA Conversion:</strong> R3 converts each intra-area prefix sitting in its routing table into a <strong>separate Type 3 Summary LSA</strong>. It creates <em>one Type 3 LSA per prefix</em> (not per link).</li>
+        <li><strong>Key Fields inside Each Type 3 LSA:</strong>
+          <ul>
+            <li><strong>Advertising Router ID:</strong> R3's Router ID (<code>3.3.3.3</code>).</li>
+            <li><strong>Link-State ID:</strong> The advertised network prefix (e.g., <code>10.1.1.0</code>).</li>
+            <li><strong>Network Mask:</strong> The prefix mask (e.g., <code>255.255.255.0</code> or <code>/24</code>).</li>
+            <li><strong>Metric:</strong> R3's own cost to reach that prefix from its routing table (e.g., <code>138</code> for <code>10.1.1.0/24</code>).</li>
+          </ul>
+        </li>
+        <li><strong>Cross-Area Flooding:</strong>
+          <ul>
+            <li><strong>Area 0 &rarr; Area 1:</strong> R3 floods <strong>4 Type 3 LSAs</strong> into Area 1: <code>10.1.1.0/24</code>, <code>20.1.1.0/24</code>, <code>12.1.1.0/24</code>, and <code>23.1.1.0/24</code>.</li>
+            <li><strong>Area 1 &rarr; Area 0:</strong> R3 floods <strong>4 Type 3 LSAs</strong> into Area 0: <code>34.1.1.0/24</code>, <code>40.1.1.0/24</code>, <code>45.1.1.0/24</code>, and <code>50.1.1.0/24</code>.</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h3>Type 1 LSA (Router) vs Type 3 LSA (Summary)</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Attribute</th>
+              <th>Type 1 LSA (Router LSA)</th>
+              <th>Type 3 LSA (Summary LSA)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Generated By</strong></td>
+              <td>Every OSPF router in an area</td>
+              <td><strong>ABR (Area Border Router)</strong> only</td>
+            </tr>
+            <tr>
+              <td><strong>Flood Scope</strong></td>
+              <td>Single area only (never crosses ABR)</td>
+              <td>Flooded into adjacent areas by the ABR</td>
+            </tr>
+            <tr>
+              <td><strong>Link-State ID</strong></td>
+              <td>Advertising Router's Router ID (e.g., <code>3.3.3.3</code>)</td>
+              <td>Network Prefix (e.g., <code>10.1.1.0</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Contents</strong></td>
+              <td>Directly connected links, costs, and neighbors</td>
+              <td>Single network prefix, mask, and ABR-to-prefix metric</td>
+            </tr>
+            <tr>
+              <td><strong>Routing Table Code</strong></td>
+              <td><code>O</code> (Intra-Area route)</td>
+              <td><code>O IA</code> (Inter-Area route)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 5: INTERACTIVE COST CALCULATOR & FLOODING SIMULATOR
+         =================================================================== -->
+    <section id="calculator">
+      <h2>5. Interactive Cost Calculator &amp; Flooding Simulator</h2>
+      <p>
+        When a router receives a Type 3 LSA from R3, it already knows its own intra-area cost to reach R3 (from <code>show ip ospf border-routers</code>). To install the route as <code>O IA</code> in its routing table, it simply adds those two values together:
+      </p>
+
+      <div class="formula-box">
+        Total Inter-Area Cost = (Cost from Local Router to ABR) + (Metric Advertised by ABR in LSA 3)
+      </div>
+
+      <h3>Worked Examples from Our Topology</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Destination</th>
+              <th>Cost to R3 (ABR)</th>
+              <th>LSA 3 Metric (R3 &rarr; Prefix)</th>
+              <th>Total Cost</th>
+              <th>Code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>R4</td><td><code>10.1.1.0/24</code></td><td>64</td><td>138 (64+64+10)</td><td><strong>202</strong></td><td><code>O IA</code></td></tr>
+            <tr><td>R5</td><td><code>10.1.1.0/24</code></td><td>128</td><td>138 (64+64+10)</td><td><strong>266</strong></td><td><code>O IA</code></td></tr>
+            <tr><td>R4</td><td><code>20.1.1.0/24</code></td><td>64</td><td>74 (64+10)</td><td><strong>138</strong></td><td><code>O IA</code></td></tr>
+            <tr><td>R5</td><td><code>20.1.1.0/24</code></td><td>128</td><td>74 (64+10)</td><td><strong>202</strong></td><td><code>O IA</code></td></tr>
+            <tr><td>R1</td><td><code>50.1.1.0/24</code></td><td>128</td><td>138 (64+64+10)</td><td><strong>266</strong></td><td><code>O IA</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Demo 1: Cost Calculator -->
+      <div class="interactive-panel">
+        <h3>Interactive Demo 1: OSPF Inter-Area Cost Calculator</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="calc-source">Select Source Router:</label>
+            <select id="calc-source">
+              <option value="R1">R1 (Area 0 — Backbone)</option>
+              <option value="R2">R2 (Area 0 — Backbone)</option>
+              <option value="R4" selected>R4 (Area 1 — Internal)</option>
+              <option value="R5">R5 (Area 1 — Internal)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="calc-dest">Select Destination Prefix:</label>
+            <select id="calc-dest">
+              <option value="10.1.1.0/24" selected>10.1.1.0/24 (R1 LAN — Area 0)</option>
+              <option value="20.1.1.0/24">20.1.1.0/24 (R2 LAN — Area 0)</option>
+              <option value="12.1.1.0/24">12.1.1.0/24 (R1-R2 Link — Area 0)</option>
+              <option value="23.1.1.0/24">23.1.1.0/24 (R2-R3 Link — Area 0)</option>
+              <option value="34.1.1.0/24">34.1.1.0/24 (R3-R4 Link — Area 1)</option>
+              <option value="40.1.1.0/24">40.1.1.0/24 (R4 LAN — Area 1)</option>
+              <option value="45.1.1.0/24">45.1.1.0/24 (R4-R5 Link — Area 1)</option>
+              <option value="50.1.1.0/24">50.1.1.0/24 (R5 LAN — Area 1)</option>
+            </select>
+          </div>
+        </div>
+        <div id="calc-result" class="calc-output" aria-live="polite"></div>
+      </div>
+
+      <!-- Interactive Demo 2: LSA Flooding Simulator -->
+      <div class="interactive-panel">
+        <h3>Interactive Demo 2: LSA Flooding Simulator</h3>
+        <div class="btn-group">
+          <button type="button" class="sim-btn active" data-mode="a0-to-a1">Area 0 &rarr; Area 1 (Type 3 LSAs)</button>
+          <button type="button" class="sim-btn" data-mode="a1-to-a0">Area 1 &rarr; Area 0 (Type 3 LSAs)</button>
+          <button type="button" class="sim-btn" data-mode="lsa1">LSA Type 1 (Area-Local Only)</button>
+        </div>
+
+        <svg id="sim-svg" viewBox="0 0 820 170" style="width:100%;height:auto;display:block;border:1px solid #d4d4d8;border-radius:4px;background:#fafafa;" role="img" aria-label="Interactive LSA flooding diagram">
+          <defs>
+            <marker id="simArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#111111"/>
+            </marker>
+          </defs>
+          <!-- Area Boxes -->
+          <rect x="18" y="18" width="370" height="134" rx="8" fill="#ffffff" stroke="#27272a" stroke-dasharray="6,4"/>
+          <text x="30" y="36" font-size="11" font-weight="700">Area 0</text>
+          <rect x="432" y="18" width="370" height="134" rx="8" fill="#ffffff" stroke="#27272a" stroke-dasharray="6,4"/>
+          <text x="748" y="36" font-size="11" font-weight="700">Area 1</text>
+
+          <!-- Links -->
+          <line x1="80" y1="90" x2="740" y2="90" stroke="#d4d4d8" stroke-width="3"/>
+
+          <!-- Dynamic Arrows Layer -->
+          <g id="sim-arrows"></g>
+
+          <!-- Routers -->
+          <circle cx="80" cy="90" r="21" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+          <text x="80" y="95" text-anchor="middle" font-size="12" font-weight="700">R1</text>
+
+          <circle cx="245" cy="90" r="21" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+          <text x="245" y="95" text-anchor="middle" font-size="12" font-weight="700">R2</text>
+
+          <circle cx="410" cy="90" r="25" fill="#111111" stroke="#111111" stroke-width="2"/>
+          <text x="410" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">R3</text>
+          <text x="410" y="132" text-anchor="middle" font-size="10" font-weight="700">ABR</text>
+
+          <circle cx="575" cy="90" r="21" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+          <text x="575" y="95" text-anchor="middle" font-size="12" font-weight="700">R4</text>
+
+          <circle cx="740" cy="90" r="21" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+          <text x="740" y="95" text-anchor="middle" font-size="12" font-weight="700">R5</text>
+        </svg>
+        <div id="sim-desc" class="sim-desc"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 6: PRACTICAL CISCO IOS LAB EXERCISE
+         =================================================================== -->
+    <section id="ios-lab">
+      <h2>6. Practical Cisco IOS Lab Exercise</h2>
+      <p>
+        Use the configurations below to build the 5-router topology in GNS3, EVE-NG, or Packet Tracer. Note the default reference bandwidth on Cisco IOS: <strong>100 Mbps</strong>. Therefore, a T1 Serial link (<code>1.544 Mbps</code>) has a default OSPF cost of <code>64</code>, and a 10 Mbps Ethernet link has a cost of <code>10</code> (FastEthernet = <code>1</code>).
+      </p>
+
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span>R1 Configuration (Area 0 — Backbone Router)</span>
+          <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>hostname R1
+!
+interface Ethernet0/0
+ ip address 10.1.1.1 255.255.255.0
+ no shutdown
+!
+interface Serial1/0
+ ip address 12.1.1.1 255.255.255.0
+ no shutdown
+!
+router ospf 100
+ router-id 1.1.1.1
+ network 10.1.1.0 0.0.0.255 area 0
+ network 12.1.1.0 0.0.0.255 area 0</pre>
+      </div>
+
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span>R2 Configuration (Area 0 — Backbone Router)</span>
+          <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>hostname R2
+!
+interface Ethernet2/0
+ ip address 20.1.1.1 255.255.255.0
+ no shutdown
+!
+interface Serial1/0
+ ip address 12.1.1.2 255.255.255.0
+ no shutdown
+!
+interface Serial1/1
+ ip address 23.1.1.2 255.255.255.0
+ no shutdown
+!
+router ospf 100
+ router-id 2.2.2.2
+ network 20.1.1.0 0.0.0.255 area 0
+ network 12.1.1.0 0.0.0.255 area 0
+ network 23.1.1.0 0.0.0.255 area 0</pre>
+      </div>
+
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span>R3 Configuration (ABR — Interface-Level Area Assignment)</span>
+          <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>hostname R3
+!
+router ospf 100
+ router-id 3.3.3.3
+!
+interface Serial1/0
+ ip address 23.1.1.3 255.255.255.0
+ ip ospf 100 area 0
+ no shutdown
+!
+interface Serial1/1
+ ip address 34.1.1.3 255.255.255.0
+ ip ospf 100 area 1
+ no shutdown</pre>
+      </div>
+
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span>R4 &amp; R5 Configurations (Area 1 — Internal Routers)</span>
+          <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>! === R4 ===
+hostname R4
+interface Ethernet2/0
+ ip address 40.1.1.1 255.255.255.0
+ no shutdown
+interface Serial1/0
+ ip address 34.1.1.4 255.255.255.0
+ no shutdown
+interface Serial1/1
+ ip address 45.1.1.4 255.255.255.0
+ no shutdown
+router ospf 100
+ router-id 4.4.4.4
+ network 40.1.1.0 0.0.0.255 area 1
+ network 34.1.1.0 0.0.0.255 area 1
+ network 45.1.1.0 0.0.0.255 area 1
+
+! === R5 ===
+hostname R5
+interface Ethernet2/0
+ ip address 50.1.1.1 255.255.255.0
+ no shutdown
+interface Serial1/0
+ ip address 45.1.1.5 255.255.255.0
+ no shutdown
+router ospf 100
+ router-id 5.5.5.5
+ network 50.1.1.0 0.0.0.255 area 1
+ network 45.1.1.0 0.0.0.255 area 1</pre>
+      </div>
+
+      <h3>Verification Commands &amp; Expected Outputs</h3>
+
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span>R4# show ip ospf neighbor &amp; show ip ospf database</span>
+          <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>R4# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           0   FULL/  -        00:00:35    34.1.1.3        Serial1/0
+5.5.5.5           0   FULL/  -        00:00:38    45.1.1.5        Serial1/1
+
+R4# show ip ospf database
+            OSPF Router with ID (4.4.4.4) (Process ID 100)
+
+                Router Link States (Area 1)
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+3.3.3.3         3.3.3.3         142         0x80000003 0x0041A2 2
+4.4.4.4         4.4.4.4         150         0x80000004 0x0028C1 5
+5.5.5.5         5.5.5.5         148         0x80000003 0x0019B4 3
+
+                Summary Net Link States (Area 1)
+Link ID         ADV Router      Age         Seq#       Checksum
+10.1.1.0        3.3.3.3         120         0x80000001 0x00A132
+12.1.1.0        3.3.3.3         120         0x80000001 0x008F14
+20.1.1.0        3.3.3.3         120         0x80000001 0x007E29
+23.1.1.0        3.3.3.3         120         0x80000001 0x006C08</pre>
+      </div>
+
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span>R4# show ip ospf database summary 10.1.1.0</span>
+          <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>R4# show ip ospf database summary 10.1.1.0
+            OSPF Router with ID (4.4.4.4) (Process ID 100)
+
+                Summary Net Link States (Area 1)
+  Routing Bit Set on this LSA in topology Base with MTID 0
+  LS age: 128
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.1.1.0 (summary Network Number)
+  Advertising Router: 3.3.3.3
+  LS Seq Number: 80000001
+  Checksum: 0xA132
+  Length: 28
+  Network Mask: /24
+        MTID: 0         Metric: 138</pre>
+      </div>
+
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span>R4# show ip route ospf</span>
+          <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>R4# show ip route ospf
+Codes: O - OSPF intra, OI - OSPF inter area
+
+O IA  10.1.1.0/24 [110/202] via 34.1.1.3, 00:05:12, Serial1/0
+O IA  12.1.1.0/24 [110/192] via 34.1.1.3, 00:05:12, Serial1/0
+O IA  20.1.1.0/24 [110/138] via 34.1.1.3, 00:05:12, Serial1/0
+O IA  23.1.1.0/24 [110/128] via 34.1.1.3, 00:05:12, Serial1/0
+O     50.1.1.0/24 [110/74]  via 45.1.1.5, 00:05:15, Serial1/1</pre>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 7: INTERACTIVE KNOWLEDGE-CHECK QUIZ
+         =================================================================== -->
+    <section id="quiz">
+      <h2>7. Knowledge-Check Quiz</h2>
+      <p>Test your understanding of OSPF Type 3 LSAs with instant feedback.</p>
+
+      <div class="quiz-summary">
+        <span id="quiz-score">Score: 0 / 6 answered correctly</span>
+        <button type="button" id="reset-quiz-btn" class="sim-btn">Reset Quiz</button>
+      </div>
+
+      <div id="quiz-container"></div>
+    </section>
+
+    <footer class="site-footer">
+      OSPF Type 3 LSA (Summary LSA) Complete Educational Guide &mdash; Pure HTML, CSS, Inline SVG &amp; Vanilla JavaScript.
+    </footer>
+  </main>
+
+  <!-- =====================================================================
+       VANILLA JAVASCRIPT — Cost Calculator, Flooding Simulator, Copy & Quiz
+       ===================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* -------------------------------------------------------------------
+         1. COPY-TO-CLIPBOARD BUTTONS (iframe-safe fallback)
+         ------------------------------------------------------------------- */
+      window.copyCode = function (button) {
+        var wrapper = button.closest(".code-block-wrapper");
+        var pre = wrapper ? wrapper.querySelector("pre") : null;
+        if (!pre) return;
+
+        var text = pre.textContent;
+        var textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        try {
+          document.execCommand("copy");
+          var original = button.textContent;
+          button.textContent = "Copied!";
+          setTimeout(function () {
+            button.textContent = original;
+          }, 1500);
+        } catch (err) {
+          button.textContent = "Error";
+        }
+        document.body.removeChild(textarea);
+      };
+
+      /* -------------------------------------------------------------------
+         2. INTERACTIVE OSPF INTER-AREA COST CALCULATOR
+         ------------------------------------------------------------------- */
+      var routerArea = { R1: 0, R2: 0, R4: 1, R5: 1 };
+      var costToABR = { R1: 128, R2: 64, R4: 64, R5: 128 };
+      var nextHopToABR = {
+        R1: "12.1.1.2, Serial1/0",
+        R2: "23.1.1.3, Serial1/1",
+        R4: "34.1.1.3, Serial1/0",
+        R5: "45.1.1.4, Serial1/0"
+      };
+
+      var prefixes = {
+        "10.1.1.0/24": { area: 0, abrMetric: 138, abrBreakdown: "64 (R3-R2) + 64 (R2-R1) + 10 (R1 LAN)" },
+        "20.1.1.0/24": { area: 0, abrMetric: 74,  abrBreakdown: "64 (R3-R2) + 10 (R2 LAN)" },
+        "12.1.1.0/24": { area: 0, abrMetric: 128, abrBreakdown: "64 (R3-R2) + 64 (R2-R1)" },
+        "23.1.1.0/24": { area: 0, abrMetric: 64,  abrBreakdown: "64 (R3-R2 directly connected)" },
+        "34.1.1.0/24": { area: 1, abrMetric: 64,  abrBreakdown: "64 (R3-R4 directly connected)" },
+        "40.1.1.0/24": { area: 1, abrMetric: 74,  abrBreakdown: "64 (R3-R4) + 10 (R4 LAN)" },
+        "45.1.1.0/24": { area: 1, abrMetric: 128, abrBreakdown: "64 (R3-R4) + 64 (R4-R5)" },
+        "50.1.1.0/24": { area: 1, abrMetric: 138, abrBreakdown: "64 (R3-R4) + 64 (R4-R5) + 10 (R5 LAN)" }
+      };
+
+      var intraAreaMatrix = {
+        R1: { "10.1.1.0/24": 10,  "12.1.1.0/24": 64,  "20.1.1.0/24": 74,  "23.1.1.0/24": 128 },
+        R2: { "10.1.1.0/24": 74,  "12.1.1.0/24": 64,  "20.1.1.0/24": 10,  "23.1.1.0/24": 64  },
+        R4: { "34.1.1.0/24": 64,  "40.1.1.0/24": 10,  "45.1.1.0/24": 64,  "50.1.1.0/24": 74  },
+        R5: { "34.1.1.0/24": 128, "40.1.1.0/24": 74,  "45.1.1.0/24": 64,  "50.1.1.0/24": 10  }
+      };
+
+      var sourceSelect = document.getElementById("calc-source");
+      var destSelect = document.getElementById("calc-dest");
+      var calcResult = document.getElementById("calc-result");
+
+      function updateCalculator() {
+        var src = sourceSelect.value;
+        var dst = destSelect.value;
+        var pInfo = prefixes[dst];
+        var sameArea = routerArea[src] === pInfo.area;
+
+        if (sameArea) {
+          var cost = intraAreaMatrix[src][dst];
+          calcResult.innerHTML =
+            '<div><span class="calc-badge">O (Intra-Area)</span><span class="calc-badge">Does NOT cross R3 (ABR)</span></div>' +
+            '<p style="margin:0.65rem 0 0 0;">Both <strong>' + src + '</strong> and <code>' + dst + '</code> are in <strong>Area ' + pInfo.area + '</strong>. ' +
+            src + ' calculates this route directly from <strong>Type 1 LSAs</strong> (no Type 3 LSA needed). Total intra-area cost: <strong>' + cost + '</strong>.</p>' +
+            '<div class="calc-route-line">' + src + '# show ip route ' + dst.split('/')[0] + '\nO     ' + dst + ' [110/' + cost + '] (Intra-Area via Type 1 LSA)</div>';
+        } else {
+          var localCost = costToABR[src];
+          var total = localCost + pInfo.abrMetric;
+          calcResult.innerHTML =
+            '<div><span class="calc-badge">O IA (Inter-Area)</span><span class="calc-badge">Crosses R3 (ABR) via Type 3 LSA</span></div>' +
+            '<p style="margin:0.65rem 0 0 0;"><strong>' + src + '</strong> (Area ' + routerArea[src] + ') learns <code>' + dst + '</code> (Area ' + pInfo.area + ') from <strong>R3\'s Type 3 Summary LSA</strong>:</p>' +
+            '<ul style="margin:0.4rem 0;">' +
+            '<li>Cost from ' + src + ' to R3 (ABR): <strong>' + localCost + '</strong></li>' +
+            '<li>Metric advertised by R3 in LSA 3: <strong>' + pInfo.abrMetric + '</strong> &mdash; [' + pInfo.abrBreakdown + ']</li>' +
+            '<li><strong>Total Cost:</strong> ' + localCost + ' + ' + pInfo.abrMetric + ' = <strong>' + total + '</strong></li>' +
+            '</ul>' +
+            '<div class="calc-route-line">' + src + '# show ip route ' + dst.split('/')[0] + '\nO IA  ' + dst + ' [110/' + total + '] via ' + nextHopToABR[src] + '</div>';
+        }
+      }
+
+      sourceSelect.addEventListener("change", updateCalculator);
+      destSelect.addEventListener("change", updateCalculator);
+      updateCalculator();
+
+      /* -------------------------------------------------------------------
+         3. INTERACTIVE LSA FLOODING SIMULATOR
+         ------------------------------------------------------------------- */
+      var simArrows = document.getElementById("sim-arrows");
+      var simDesc = document.getElementById("sim-desc");
+      var simButtons = document.querySelectorAll(".sim-btn[data-mode]");
+
+      function renderSimMode(mode) {
+        if (mode === "a0-to-a1") {
+          simArrows.innerHTML =
+            '<line x1="436" y1="80" x2="552" y2="80" stroke="#111111" stroke-width="2.5" marker-end="url(#simArrow)"/>' +
+            '<line x1="598" y1="80" x2="717" y2="80" stroke="#111111" stroke-width="2.5" marker-end="url(#simArrow)"/>' +
+            '<text x="494" y="68" text-anchor="middle" font-size="10" font-weight="700">4x LSA 3</text>' +
+            '<text x="658" y="68" text-anchor="middle" font-size="10" font-weight="700">4x LSA 3</text>';
+          simDesc.innerHTML =
+            '<strong>Area 0 &rarr; Area 1 (Type 3 Summary LSAs):</strong> R3 reads its Area 0 intra-area routes and generates <strong>4 separate Type 3 LSAs</strong> ' +
+            '(<code>10.1.1.0/24</code>, <code>20.1.1.0/24</code>, <code>12.1.1.0/24</code>, <code>23.1.1.0/24</code>) with Advertising Router <code>3.3.3.3</code>, flooding them into Area 1. ' +
+            'R4 and R5 install these as <code>O IA</code> routes.';
+        } else if (mode === "a1-to-a0") {
+          simArrows.innerHTML =
+            '<line x1="384" y1="80" x2="268" y2="80" stroke="#111111" stroke-width="2.5" marker-end="url(#simArrow)"/>' +
+            '<line x1="222" y1="80" x2="103" y2="80" stroke="#111111" stroke-width="2.5" marker-end="url(#simArrow)"/>' +
+            '<text x="326" y="68" text-anchor="middle" font-size="10" font-weight="700">4x LSA 3</text>' +
+            '<text x="162" y="68" text-anchor="middle" font-size="10" font-weight="700">4x LSA 3</text>';
+          simDesc.innerHTML =
+            '<strong>Area 1 &rarr; Area 0 (Type 3 Summary LSAs):</strong> R3 reads its Area 1 intra-area routes and generates <strong>4 separate Type 3 LSAs</strong> ' +
+            '(<code>34.1.1.0/24</code>, <code>40.1.1.0/24</code>, <code>45.1.1.0/24</code>, <code>50.1.1.0/24</code>) with Advertising Router <code>3.3.3.3</code>, flooding them into Area 0. ' +
+            'R1 and R2 install these as <code>O IA</code> routes.';
+        } else {
+          simArrows.innerHTML =
+            '<line x1="103" y1="80" x2="222" y2="80" stroke="#111111" stroke-width="2" marker-end="url(#simArrow)"/>' +
+            '<line x1="268" y1="80" x2="384" y2="80" stroke="#111111" stroke-width="2" marker-end="url(#simArrow)"/>' +
+            '<line x1="717" y1="80" x2="598" y2="80" stroke="#111111" stroke-width="2" marker-end="url(#simArrow)"/>' +
+            '<line x1="552" y1="80" x2="436" y2="80" stroke="#111111" stroke-width="2" marker-end="url(#simArrow)"/>' +
+            '<line x1="410" y1="44" x2="410" y2="62" stroke="#111111" stroke-width="2" stroke-dasharray="3,2"/>' +
+            '<text x="245" y="66" text-anchor="middle" font-size="10" font-weight="700">LSA 1 stays in Area 0</text>' +
+            '<text x="575" y="66" text-anchor="middle" font-size="10" font-weight="700">LSA 1 stays in Area 1</text>';
+          simDesc.innerHTML =
+            '<strong>LSA Type 1 (Area-Local Only):</strong> Type 1 Router LSAs stop at R3 (the ABR boundary). Area 0 routers never receive Area 1\'s Type 1 LSAs, and Area 1 routers never receive Area 0\'s Type 1 LSAs. ' +
+            'Only R3 holds both areas\' LSDBs.';
+        }
+      }
+
+      simButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          simButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          renderSimMode(btn.getAttribute("data-mode"));
+        });
+      });
+      renderSimMode("a0-to-a1");
+
+      /* -------------------------------------------------------------------
+         4. INTERACTIVE KNOWLEDGE-CHECK QUIZ (6 QUESTIONS)
+         ------------------------------------------------------------------- */
+      var quizData = [
+        {
+          q: "1. Which flag bit in an OSPF LSA Type 1 (Router LSA) identifies a router as an ABR?",
+          options: ["E-bit (External bit)", "B-bit (Border Router bit)", "V-bit (Virtual Link bit)", "S-bit (Summary bit)"],
+          answer: 1,
+          explain: "The B-bit (Border Router bit) is set to 1 by ABRs in their Type 1 Router LSA so other routers in the area know it is an ABR."
+        },
+        {
+          q: "2. Which router generates OSPF Type 3 Summary LSAs?",
+          options: ["Every internal router in the area", "Only the Designated Router (DR)", "The Area Border Router (ABR)", "Only routers in Area 0"],
+          answer: 2,
+          explain: "Only ABRs generate Type 3 Summary LSAs to advertise intra-area prefixes from one connected area into another."
+        },
+        {
+          q: "3. If Area 0 has 4 intra-area prefixes, how many Type 3 Summary LSAs does R3 generate into Area 1?",
+          options: ["1 combined Type 3 LSA", "2 Type 3 LSAs", "4 separate Type 3 LSAs (one per prefix)", "0 Type 3 LSAs"],
+          answer: 2,
+          explain: "Type 3 LSAs carry one prefix per LSA. For 4 prefixes in Area 0 (10, 20, 12, 23), R3 floods 4 separate Type 3 LSAs into Area 1."
+        },
+        {
+          q: "4. What Cisco IOS routing table code represents a route learned from a Type 3 Summary LSA?",
+          options: ["O", "O IA", "O E1", "O E2"],
+          answer: 1,
+          explain: "O represents intra-area routes (from Type 1 LSAs). O IA represents inter-area routes (from Type 3 Summary LSAs)."
+        },
+        {
+          q: "5. In the reference topology, what is R5's total OSPF cost to reach 10.1.1.0/24?",
+          options: ["138", "202", "266", "192"],
+          answer: 2,
+          explain: "R5's cost to R3 (ABR) is 128 (64+64). R3 advertises 10.1.1.0/24 with a metric of 138 (64+64+10). Total = 128 + 138 = 266."
+        },
+        {
+          q: "6. What happens if R3 connects only Area 1 and Area 2 with NO interface in Area 0?",
+          options: [
+            "R3 still acts as an ABR and floods Type 3 LSAs",
+            "R3 does NOT become an ABR and does NOT generate Type 3 LSAs",
+            "OSPF automatically converts Area 1 into Area 0",
+            "Routers share Type 1 LSAs across both areas"
+          ],
+          answer: 1,
+          explain: "In OSPFv2, a router must have at least one active interface in Area 0 (the backbone) to become an ABR and generate Type 3 LSAs."
+        }
+      ];
+
+      var quizContainer = document.getElementById("quiz-container");
+      var quizScoreEl = document.getElementById("quiz-score");
+      var resetQuizBtn = document.getElementById("reset-quiz-btn");
+      var answeredState = {};
+
+      function updateScore() {
+        var correctCount = 0;
+        Object.keys(answeredState).forEach(function (k) {
+          if (answeredState[k] === true) correctCount++;
+        });
+        quizScoreEl.textContent = "Score: " + correctCount + " / " + quizData.length + " answered correctly";
+      }
+
+      function renderQuiz() {
+        answeredState = {};
+        updateScore();
+        quizContainer.innerHTML = "";
+
+        quizData.forEach(function (item, idx) {
+          var card = document.createElement("div");
+          card.className = "quiz-card";
+
+          var qEl = document.createElement("div");
+          qEl.className = "quiz-question";
+          qEl.textContent = item.q;
+          card.appendChild(qEl);
+
+          var optsEl = document.createElement("div");
+          optsEl.className = "quiz-options";
+
+          var fbEl = document.createElement("div");
+          fbEl.className = "quiz-feedback";
+
+          item.options.forEach(function (optText, optIdx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-option";
+            btn.textContent = optText;
+
+            btn.addEventListener("click", function () {
+              var allBtns = optsEl.querySelectorAll(".quiz-option");
+              allBtns.forEach(function (b) { b.disabled = true; });
+
+              var isCorrect = optIdx === item.answer;
+              answeredState[idx] = isCorrect;
+
+              if (isCorrect) {
+                btn.classList.add("correct");
+                fbEl.innerHTML = "<strong>Correct!</strong> " + item.explain;
+              } else {
+                btn.classList.add("incorrect");
+                allBtns[item.answer].classList.add("correct");
+                fbEl.innerHTML = "<strong>Incorrect.</strong> " + item.explain;
+              }
+              fbEl.style.display = "block";
+              updateScore();
+            });
+
+            optsEl.appendChild(btn);
+          });
+
+          card.appendChild(optsEl);
+          card.appendChild(fbEl);
+          quizContainer.appendChild(card);
+        });
+      }
+
+      resetQuizBtn.addEventListener("click", renderQuiz);
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
